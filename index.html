@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Latihan Kanji Kustom</title>
+<meta name="claude:search" content="Aplikasi latihan kanji JLPT N4 dengan 224 kanji. Pilih materi berdasarkan nomor, misalnya 1 - 20, atau berdasarkan kategori, lalu berlatih lewat tes acak, kuis, dan kartu ulang. Setiap kanji menampilkan bacaan Kun dan On, arti, dan contoh kata. Tampilan modern bernuansa indigo, tersedia mode terang dan gelap.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <header class="head">
+    <div class="brand"><div class="logo" aria-hidden="true">漢</div><div><b>Latihan Kanji</b><span>JLPT N4 · 224 kanji</span></div></div>
+    <div class="spacer"></div>
+    <nav class="seg" id="nav" aria-label="Mode latihan"></nav>
+    <div class="spacer"></div>
+    <span class="sumchip dt" id="sum"></span>
+    <button class="sumchip only-m" id="matb" data-act="setp">Materi</button>
+  </header>
+  <div class="body app" id="vw" data-p="play">
+    <aside class="side" id="side" aria-label="Materi latihan"></aside>
+    <section class="stage"><div class="main" id="main"></div></section>
+  </div>
+</div>
+<div id="overlay" hidden></div>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script src="modes.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
+
+</body></html>
