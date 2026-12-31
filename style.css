@@ -103,6 +103,21 @@ button.pill:hover{border-color:var(--line)}
 .cat .bp{grid-column:2;height:4px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:4px}
 .cat .bp i{display:block;height:100%;background:var(--good)}
 .cat[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft)}
+.cat[data-s="part"]{border-color:var(--primary-2)}
+.cat[data-s="part"] .bx{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.cgrp{display:flex;flex-direction:column;gap:6px}
+.pts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;padding-left:32px}
+.pt{display:flex;flex-direction:column;gap:1px;text-align:left;padding:6px 10px;border-radius:var(--r-md);border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:.82rem;line-height:1.25;transition:border-color .12s,background .12s}
+.pt small{font-weight:500;color:var(--muted);font-size:.72rem}
+.pt:hover{border-color:var(--primary-2)}
+.pt[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.pt.done::after{content:"✓ hafal";color:var(--good);font-size:.7rem;font-weight:700}
+.pnav{display:flex;flex-direction:column;gap:8px}
+.pnav:empty{display:none}
+.pnav .pcur{display:flex;flex-direction:column;gap:1px;padding:8px 12px;border-radius:var(--r-md);background:var(--primary-soft)}
+.pnav .pcur b{font-size:.9rem;color:var(--primary)}
+.pnav .pcur span{font-size:.78rem;color:var(--muted)}
+.pnav .row{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
 .cat[aria-pressed="true"] .bx{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
 .tg{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;font-size:.92rem;font-weight:600;border-top:1px solid var(--line);width:100%;text-align:left}
 .tg .sw{flex:none;width:40px;height:23px;border-radius:99px;background:var(--surface-3);position:relative;transition:background .15s}
@@ -301,3 +316,51 @@ button.pill:hover{border-color:var(--line)}
   .logo{width:34px;height:34px;font-size:1.2rem;border-radius:10px}
   .head .seg button{padding:6px 14px}
 }
+
+/* ===== v3: kategori saja, ponsel lebih ringkas ===== */
+.src .seg{display:none}
+@media (max-width:600px){
+  body{padding-block:8px}
+  .shell{gap:8px}
+  .head{gap:8px}
+  .head .brand b{font-size:.98rem}
+  .logo{width:36px;height:36px;font-size:1.25rem;border-radius:11px}
+  .head .seg button{padding:7px 4px;font-size:.9rem}
+  .card{padding:12px}
+  .stack{gap:8px}
+  /* tes acak: bank jawaban menempel di atas, kotak kanji persegi */
+  .tbar{padding:10px 12px;gap:4px 10px;grid-template-columns:minmax(0,1fr) auto}
+  .tbar .sub{display:none}
+  .tbar .h{font-size:1rem}
+  .stat{gap:6px}
+  .stat b{font-size:1.2rem}
+  .bank{position:sticky;top:0;z-index:6;padding:8px 10px;gap:6px;box-shadow:0 6px 14px -8px rgba(20,30,80,.35)}
+  .bank-h .muted{display:none}
+  .bank-l{max-height:min(19vh,118px);gap:5px}
+  .ans{padding:4px 9px}
+  .ans .kn{font-size:.86rem}
+  .ans .on{font-size:.7rem}
+  .tgrid{min-height:0;overflow:visible;gap:8px;padding:2px 2px 12px;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:auto;--cs:clamp(2rem,11vw,2.9rem)!important}
+  .cell{aspect-ratio:1/1;min-height:0;padding:4px}
+  .cell small{font-size:.64rem}
+  .cell .ar{font-size:.62rem}
+  /* kuis */
+  .qtool{padding:10px;gap:8px}
+  .qtool .seg{overflow-x:auto;max-width:100%;scrollbar-width:none}
+  .qtool .seg::-webkit-scrollbar{display:none}
+  .qtool .seg button{white-space:nowrap;padding:7px 10px}
+  .qcard{min-height:150px}
+  .qbig{font-size:clamp(4.5rem,24vw,7rem)}
+  /* kartu: tombol selalu terlihat */
+  .ktool{padding:10px 12px}
+  .kcard{min-height:260px;padding:14px}
+  .kcard .qbig{font-size:clamp(5rem,28vw,8rem)}
+  .knav{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px 0 2px;background:linear-gradient(to top,var(--bg) 70%,transparent)}
+  .knav .btn{width:100%;justify-content:center;padding-inline:8px;white-space:nowrap}
+  .knav [data-act="flip"]{grid-column:1/-1;order:-1}
+  /* panel materi */
+  .side{gap:8px}
+  .pts{padding-left:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .prev{display:none}
+}
+@media (max-width:600px){.ktool .qn .muted{display:none}.ktool{flex-wrap:nowrap}.ktool .grow{flex:1 1 auto}}

@@ -6,19 +6,45 @@ const LSR='kanjiN4.custom.v1',LSP='kanjiN4.custom.prefs';
 let SV={ranges:[]};
 try{const s=localStorage.getItem(LSR);if(s)SV=Object.assign(SV,JSON.parse(s))}catch(e){}
 const saveSV=()=>{try{localStorage.setItem(LSR,JSON.stringify(SV))}catch(e){}};
-const S={src:'num',text:'1-20',cats:new Set([0]),nums:[],err:'',onlyWrong:false,shuffle:true,hint:false,count:'10',mode:'tes',qm:'arti',all:false,p:'play'};
+const S={src:'num',text:'1-20',parts:new Set([0]),nums:[],err:'',onlyWrong:false,shuffle:true,hint:false,count:'10',mode:'tes',qm:'arti',all:false,p:'play'};
 try{
   const p=JSON.parse(localStorage.getItem(LSP)||'null');
   if(p){
     ['src','text','onlyWrong','shuffle','hint','count','qm'].forEach(k=>{if(p[k]!==undefined)S[k]=p[k]});
-    if(Array.isArray(p.cats))S.cats=new Set(p.cats.filter(g=>GROUPS[g]));
+    if(Array.isArray(p.parts))S.parts=new Set(p.parts.filter(i=>PARTS[i]));
+    else if(Array.isArray(p.cats))S.parts=new Set(p.cats.filter(g=>GROUPS[g]).flatMap(g=>GROUPS[g].parts));
+    if(!S.parts.size)S.parts=new Set([0]);
   }
 }catch(e){}
 if(!['5','10','20','all'].includes(S.count))S.count='10';
+S.src='cat';
 if(!MODES.some(m=>m[0]===S.qm))S.qm='arti';
-const savePrefs=()=>{try{localStorage.setItem(LSP,JSON.stringify({src:S.src,text:S.text,cats:[...S.cats],onlyWrong:S.onlyWrong,shuffle:S.shuffle,hint:S.hint,count:S.count,qm:S.qm}))}catch(e){}};
+const savePrefs=()=>{try{localStorage.setItem(LSP,JSON.stringify({src:S.src,text:S.text,parts:[...S.parts],onlyWrong:S.onlyWrong,shuffle:S.shuffle,hint:S.hint,count:S.count,qm:S.qm}))}catch(e){}};
 const gname=g=>GROUPS[g].name.replace(/^Kanji /,'');
 const grange=g=>{const a=GROUPS[g].ids;return 'No. '+K[a[0]].no+'–'+K[a[a.length-1]].no};
+const plabel=pi=>{const p=PARTS[pi];return gname(p.g)+(p.multi?' · Part '+(p.p+1):'')};
+const prange=pi=>{const a=PARTS[pi].ids;return 'No. '+K[a[0]].no+'–'+K[a[a.length-1]].no};
+function catsHTML(){
+  return GROUPS.map((g,i)=>{
+    const sel=g.parts.filter(pi=>S.parts.has(pi)).length,all=sel===g.parts.length,mix=sel>0&&!all;
+    const head=`<button class="cat" data-act="cat" data-v="${i}" aria-pressed="${all}" data-s="${mix?'part':''}"><span class="bx">${mix?'–':'✓'}</span><span class="nm">${esc(gname(i))}</span><span class="mt">${grange(i)} · ${g.ids.length} kanji${g.parts.length>1?' · '+g.parts.length+' part':''}</span><span class="bp"><i style="width:${knownIn(g.ids)/g.ids.length*100}%"></i></span></button>`;
+    const pts=g.parts.length>1?`<div class="pts">${g.parts.map(pi=>{const p=PARTS[pi],dn=knownIn(p.ids)===p.ids.length;return `<button class="pt${dn?' done':''}" data-act="part" data-v="${pi}" aria-pressed="${S.parts.has(pi)}">Part ${p.p+1}<small>${prange(pi)} · ${p.ids.length}</small></button>`}).join('')}</div>`:'';
+    return `<div class="cgrp">${head}${pts}</div>`;
+  }).join('');
+}
+function refCats(){const c=$('#cats');if(c)c.innerHTML=catsHTML()}
+function refPnav(){
+  const e=$('#pnav');if(!e)return;
+  const a=[...S.parts].sort((x,y)=>x-y);
+  if(S.src!=='cat'||a.length!==1){e.innerHTML='';return}
+  const i=a[0];
+  e.innerHTML=`<div class="pcur"><b>${esc(plabel(i))}</b><span>${prange(i)} · ${PARTS[i].ids.length} kanji</span></div><div class="row"><button class="btn ghost small" data-act="pgo" data-v="-1" ${i===0?'disabled':''}>← Sebelumnya</button><button class="btn small" data-act="pgo" data-v="1" ${i===PARTS.length-1?'disabled':''}>Part berikutnya →</button></div>`;
+}
+function nextBtn(){
+  if(S.src!=='cat'||S.onlyWrong||!S.parts.size)return '';
+  const n=Math.max(...S.parts)+1;if(n>=PARTS.length)return '';
+  return `<button class="btn" data-act="pgo" data-v="1">Part berikutnya: ${esc(plabel(n))} →</button>`;
+}
 const MODE_TABS=[['tes','Tes acak'],['kuis','Kuis'],['kartu','Kartu']];
 const MAINS={};
 const H={};
@@ -41,8 +67,8 @@ function parseRange(t){
 function computeNums(){
   let base=[];S.err='';
   if(S.src==='num'){const r=parseRange(S.text);if(r.err)S.err=r.err;else base=r.nums}
-  else if(!S.cats.size)S.err='Pilih minimal satu kategori.';
-  else base=[...S.cats].sort((a,b)=>a-b).flatMap(g=>GROUPS[g].ids.map(i=>i+1));
+  else if(!S.parts.size)S.err='Pilih minimal satu kategori atau part.';
+  else base=[...S.parts].sort((a,b)=>a-b).flatMap(pi=>PARTS[pi].ids.map(i=>i+1));
   if(!S.err&&S.onlyWrong){
     base=base.filter(n=>ST.wrong[n]>0);
     if(!base.length)S.err='Belum ada kanji yang pernah salah di materi ini. Matikan filter atau berlatih dulu.';
@@ -85,7 +111,6 @@ function renderNav(){
 function buildSide(){
   $('#side').innerHTML=`<div class="card src">
     <h2 class="h">Materi latihan</h2>
-    <div class="seg sm" role="group" aria-label="Cara memilih materi"><button data-act="src" data-v="num" aria-pressed="${S.src==='num'}">Nomor</button><button data-act="src" data-v="cat" aria-pressed="${S.src==='cat'}">Kategori</button></div>
     <div id="srcbody" class="src"></div>
     <div>
       <button class="tg" data-act="tgl" data-v="onlyWrong" aria-pressed="${S.onlyWrong}"><span>Hanya yang pernah salah<small>Fokus ke kanji yang masih lemah</small></span><span class="sw"></span></button>
@@ -97,20 +122,10 @@ function buildSide(){
 }
 function renderSrc(){
   const b=$('#srcbody');
-  if(S.src==='num'){
-    const presets=[];for(let a=1;a<=NK;a+=25)presets.push(a+'-'+Math.min(a+24,NK));
-    b.innerHTML=`<label class="lab" for="rg">Nomor kanji (1–${NK})</label>
-      <input type="text" id="rg" class="rg" autocomplete="off" spellcheck="false" placeholder="1 - 20, 97 - 114" value="${esc(S.text)}">
-      <div id="info" class="info" role="status"></div>
-      <div><p class="lab" style="margin-bottom:6px">Pilih cepat</p><div class="presets">${presets.map(x=>`<button class="pill" data-act="preset" data-v="${x}">${x.replace('-','–')}</button>`).join('')}</div></div>
-      <div><p class="lab" style="margin-bottom:6px">Simpan rentang ini</p><div class="row"><input type="text" id="svn" class="txt" placeholder="Nama, misalnya Kata kerja" aria-label="Nama rentang" maxlength="24"><button class="btn ghost small" data-act="svsave">Simpan</button></div></div>
-      <div class="svl" id="svl"></div>`;
-    $('#rg').addEventListener('input',e=>{S.text=e.target.value;updSide();reMain()});
-  }else{
-    b.innerHTML=`<div class="row sb"><span class="muted">Pilih satu atau lebih kategori</span><span><button class="link" data-act="catall">Semua</button><button class="link" data-act="catnone">Kosongkan</button></span></div>
-      <div id="info" class="info" role="status"></div>
-      <div class="cats" id="cats">${GROUPS.map((g,i)=>`<button class="cat" data-act="cat" data-v="${i}" aria-pressed="${S.cats.has(i)}"><span class="bx">✓</span><span class="nm">${esc(gname(i))}</span><span class="mt">${grange(i)} · ${g.ids.length} kanji</span><span class="bp"><i style="width:${knownIn(g.ids)/g.ids.length*100}%"></i></span></button>`).join('')}</div>`;
-  }
+  b.innerHTML=`<div class="row sb"><span class="muted">Pilih kategori atau part</span><span><button class="link" data-act="catall">Semua</button><button class="link" data-act="catnone">Kosongkan</button></span></div>
+    <div id="info" class="info" role="status"></div>
+    <div class="pnav" id="pnav"></div>
+    <div class="cats" id="cats">${catsHTML()}</div>`;
   updSide();
 }
 let _t=null;
@@ -123,6 +138,7 @@ function updSide(){
     info.textContent=S.err||(S.nums.length+' kanji dipilih'+(S.nums.length?' (nomor '+S.nums[0]+' sampai '+S.nums[S.nums.length-1]+')':''));
   }
   const rg=$('#rg');if(rg)rg.classList.toggle('err',!!S.err&&S.src==='num');
+  refPnav();
   const chosen=new Set(S.nums);
   const list=S.all?K.map((_,i)=>i):S.nums.map(n=>n-1);
   $('#pv').innerHTML=list.map(i=>`<button class="pv ${S.all&&!chosen.has(i+1)?'off':''}" data-act="kanji" data-v="${i+1}" title="${esc(K[i].arti)}"><span class="k">${esc(K[i].ch)}</span><small>${i+1}</small></button>`).join('')||'<p class="muted">Belum ada kanji. Atur materi di atas.</p>';
@@ -153,9 +169,18 @@ Object.assign(H,{
   mode:el=>{S.mode=el.dataset.v;renderNav();if(S.p==='set')S.p='play',$('#vw').dataset.p='play';updSide();renderMain()},
   src:el=>{S.src=el.dataset.v;document.querySelectorAll('[data-act="src"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.src));renderSrc();renderMain()},
   tgl:el=>{const k=el.dataset.v;S[k]=!S[k];el.setAttribute('aria-pressed',S[k]);updSide();renderMain()},
-  cat:el=>{const g=+el.dataset.v;if(S.cats.has(g))S.cats.delete(g);else S.cats.add(g);el.setAttribute('aria-pressed',S.cats.has(g));updSide();reMain()},
-  catall:()=>{GROUPS.forEach((_,i)=>S.cats.add(i));renderSrc();renderMain()},
-  catnone:()=>{S.cats.clear();renderSrc();renderMain()},
+  cat:el=>{const g=GROUPS[+el.dataset.v],all=g.parts.every(pi=>S.parts.has(pi));g.parts.forEach(pi=>all?S.parts.delete(pi):S.parts.add(pi));refCats();updSide();reMain()},
+  part:el=>{const pi=+el.dataset.v;if(S.parts.has(pi))S.parts.delete(pi);else S.parts.add(pi);refCats();updSide();reMain()},
+  pgo:el=>{
+    const d=+el.dataset.v,a=[...S.parts].sort((x,y)=>x-y);if(!a.length)return;
+    const t=(d>0?a[a.length-1]:a[0])+d;if(!PARTS[t])return;
+    S.src='cat';S.parts=new Set([t]);
+    if(S.p==='set')S.p='play',$('#vw').dataset.p='play';
+    renderSrc();renderMain();
+    const b=document.querySelector('.pt[aria-pressed="true"]');if(b&&b.scrollIntoView)b.scrollIntoView({block:'nearest'});
+  },
+  catall:()=>{PARTS.forEach((_,i)=>S.parts.add(i));renderSrc();renderMain()},
+  catnone:()=>{S.parts.clear();renderSrc();renderMain()},
   preset:el=>{S.text=el.dataset.v;$('#rg').value=S.text;updSide();renderMain()},
   allt:()=>{S.all=!S.all;updSide()},
   svsave:()=>{

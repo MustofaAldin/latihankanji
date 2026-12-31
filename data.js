@@ -283,6 +283,19 @@ try{const s=localStorage.getItem('kanjiN4.v1');if(s)ST=Object.assign(ST,JSON.par
 const save=()=>{try{localStorage.setItem('kanjiN4.v1',JSON.stringify(ST))}catch(e){}};
 const knownIn=ids=>ids.filter(i=>ST.known[K[i].no]).length;
 
+/* ---------- PART: kategori besar dibagi tetap (urut nomor, tidak diacak) ---------- */
+const SPLIT_G=[0,1,2,3],PART_MAX=10;
+const PARTS=[];
+GROUPS.forEach((g,gi)=>{
+  const n=g.ids.length;g.parts=[];
+  const c=SPLIT_G.includes(gi)&&n>PART_MAX?Math.ceil(n/PART_MAX):1;
+  const base=Math.floor(n/c),extra=n%c;let o=0;
+  for(let p=0;p<c;p++){
+    const sz=base+(p<extra?1:0);
+    PARTS.push({g:gi,p,multi:c>1,total:c,ids:g.ids.slice(o,o+sz)});
+    g.parts.push(PARTS.length-1);o+=sz;
+  }
+});
 const Z={scope:'all',mode:'arti',n:10};
 const MODES=[['arti','Kanji → arti'],['baca','Kanji → bacaan'],['ketik','Ketik bacaan'],['kanji','Arti → kanji']];
 function pool(scope,mode){

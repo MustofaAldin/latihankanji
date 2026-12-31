@@ -46,7 +46,7 @@ MAINS.tes=function(){
     const end=$('#tend');
     if(nd===N){
       end.hidden=false;
-      end.innerHTML=`<span>Selesai. Semua ${N} opsi terpakai. ${T.missed.size?T.missed.size+' kanji sempat salah.':'Semua langsung benar.'}</span>${T.missed.size?'<button class="btn small" data-act="tretry">Ulang yang salah</button>':''}`;
+      end.innerHTML=`<span>Selesai. Semua ${N} opsi terpakai. ${T.missed.size?T.missed.size+' kanji sempat salah.':'Semua langsung benar.'}</span>${T.missed.size?'<button class="btn small ghost" data-act="tretry">Ulang yang salah</button>':''}${nextBtn().replace('class="btn"','class="btn small"')}`;
     }else end.hidden=true;
     fit();SH=null;
   };
@@ -92,6 +92,7 @@ function startQuiz(list){
 }
 function askQ(){
   const q=Q.qs[Q.qi],k=K[q.i];Q.locked=false;
+  $('#main').scrollTop=0;
   $('#qn').textContent='Soal '+(Q.qi+1)+' dari '+Q.qs.length;
   $('#qs').textContent='Benar '+Q.score;
   $('#qbar').style.width=(Q.qi/Q.qs.length*100)+'%';
@@ -123,12 +124,13 @@ function answerQ(ok,idx){
   box.innerHTML=`<div class="exp-top"><span class="verdict">${ok?'✓ Benar':'✗ Belum tepat'}</span><span class="muted">${note}</span><span class="spacer"></span><button class="btn small" id="nx" data-act="qnext">${last?'Lihat hasil':'Soal berikutnya →'}</button></div>
     <div class="exp-body"><div class="exp-k">${esc(k.ch)}</div><div><div class="exp-arti">${esc(k.arti)}</div>${rdHTML(k)}</div><div class="exp-ex">${ex}</div></div>`;
   $('#nx').focus({preventScroll:true});
+  if(innerWidth<=600)box.scrollIntoView({block:'end',behavior:'smooth'});
 }
 function resultQ(){
   const n=Q.qs.length,pct=Math.round(Q.score/n*100),uniq=[...new Set(Q.miss)];
   $('#main').innerHTML=`<div class="stack">${qTool()}<div class="result">
     <div class="card center"><div class="ring" style="--p:${pct}"><div>${Q.score}/${n}</div></div><h2 class="h">${pct}% benar</h2>
-      <div class="row" style="justify-content:center"><button class="btn" data-act="qagain">Main lagi</button>${uniq.length?'<button class="btn ghost" data-act="qmiss">Ulangi yang salah</button>':''}</div></div>
+      <div class="row" style="justify-content:center"><button class="btn" data-act="qagain">Main lagi</button>${uniq.length?'<button class="btn ghost" data-act="qmiss">Ulangi yang salah</button>':''}${nextBtn()}</div></div>
     <div class="card" style="display:flex;flex-direction:column;gap:10px;min-height:0">${uniq.length?`<h3 class="h">Kanji yang perlu diulang</h3><p class="sub">Ketuk untuk membuka kartunya.</p><div class="miss">${uniq.map(i=>`<button class="mk2" data-act="kanji" data-v="${K[i].no}"><span class="k">${esc(K[i].ch)}</span><small>${esc(K[i].arti)}</small></button>`).join('')}</div>`:'<div class="center" style="flex:1"><h3 class="h">Semua benar</h3><p class="sub">Coba rentang lain atau jenis soal yang berbeda.</p></div>'}</div></div></div>`;
   $('#qn').textContent='Selesai';$('#qs').textContent='Benar '+Q.score+' dari '+n;$('#qbar').style.width='100%';
 }
